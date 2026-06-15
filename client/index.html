@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reserva de Hotel</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main id="authView" class="auth-shell">
+      <section class="brand-panel">
+        <p class="eyebrow">Hotel Norte</p>
+        <h1>Reserva de Hotel</h1>
+        <p class="lead">Gestion de habitaciones, reservas y disponibilidad conectada a API REST.</p>
+      </section>
+
+      <section class="auth-card">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-auth-tab="login">Login</button>
+          <button class="tab" data-auth-tab="register">Registro</button>
+          <button class="tab" data-auth-tab="reset">Reset</button>
+        </div>
+
+        <form id="loginForm" class="auth-form">
+          <label>Email<input name="email" type="email" value="admin@hotel.test" required /></label>
+          <label>Password<input name="password" type="password" value="Admin1234" required /></label>
+          <button type="submit">Entrar</button>
+        </form>
+
+        <form id="registerForm" class="auth-form hidden">
+          <label>Nombre<input name="name" required /></label>
+          <label>Email<input name="email" type="email" required /></label>
+          <label>Password<input name="password" type="password" minlength="8" required /></label>
+          <button type="submit">Crear cuenta</button>
+        </form>
+
+        <form id="resetForm" class="auth-form hidden">
+          <label>Email<input name="email" type="email" required /></label>
+          <button type="button" id="requestReset">Pedir token</button>
+          <label>Token<input name="token" /></label>
+          <label>Nueva password<input name="password" type="password" minlength="8" /></label>
+          <button type="submit">Cambiar password</button>
+          <p id="resetToken" class="hint"></p>
+        </form>
+
+        <p id="authMessage" class="message"></p>
+      </section>
+    </main>
+
+    <main id="appView" class="app hidden">
+      <aside class="sidebar">
+        <div>
+          <p class="eyebrow">Hotel Norte</p>
+          <h2>Reservas</h2>
+        </div>
+        <nav>
+          <button class="nav active" data-view="dashboard">Panel</button>
+          <button class="nav" data-view="rooms">Habitaciones</button>
+          <button class="nav" data-view="reservations">Reservas</button>
+          <button class="nav" data-view="availability">Disponibilidad</button>
+        </nav>
+        <button id="logoutBtn" class="ghost">Salir</button>
+      </aside>
+
+      <section class="content">
+        <header class="topbar">
+          <div>
+            <p id="welcome" class="eyebrow"></p>
+            <h1 id="viewTitle">Panel</h1>
+          </div>
+          <button id="refreshBtn" class="ghost">Actualizar</button>
+        </header>
+
+        <p id="appMessage" class="message"></p>
+
+        <section id="dashboardView" class="view">
+          <div class="metrics">
+            <article><span id="metricRooms">0</span><small>Habitaciones</small></article>
+            <article><span id="metricOccupied">0</span><small>Ocupadas hoy</small></article>
+            <article><span id="metricAvailable">0</span><small>Disponibles</small></article>
+            <article><span id="metricRevenue">$0</span><small>Ingreso mes</small></article>
+          </div>
+          <div id="occupancyGrid" class="room-grid"></div>
+        </section>
+
+        <section id="roomsView" class="view hidden">
+          <form id="roomForm" class="panel-form">
+            <input type="hidden" name="id" />
+            <label>Nro.<input name="number" required /></label>
+            <label>Tipo<input name="type" required /></label>
+            <label>Capacidad<input name="capacity" type="number" min="1" required /></label>
+            <label>Precio<input name="basePrice" type="number" min="1" required /></label>
+            <label>Piso<input name="floor" type="number" min="1" value="1" /></label>
+            <label>Estado
+              <select name="status">
+                <option value="available">Disponible</option>
+                <option value="maintenance">Mantencion</option>
+                <option value="inactive">Inactiva</option>
+              </select>
+            </label>
+            <label>Limpieza
+              <select name="cleaningStatus">
+                <option value="clean">Limpia</option>
+                <option value="dirty">Pendiente</option>
+              </select>
+            </label>
+            <button type="submit">Guardar habitacion</button>
+            <button type="button" id="clearRoom" class="ghost">Limpiar</button>
+          </form>
+          <div id="roomsTable" class="table"></div>
+        </section>
+
+        <section id="reservationsView" class="view hidden">
+          <form id="reservationForm" class="panel-form">
+            <input type="hidden" name="id" />
+            <label>Habitacion<select name="roomId" required></select></label>
+            <label>Huesped<input name="guestName" required /></label>
+            <label>Email<input name="guestEmail" type="email" required /></label>
+            <label>Entrada<input name="checkIn" type="date" required /></label>
+            <label>Salida<input name="checkOut" type="date" required /></label>
+            <label>Personas<input name="guests" type="number" min="1" value="1" required /></label>
+            <label>Estado
+              <select name="status">
+                <option value="active">Activa</option>
+                <option value="cancelled">Cancelada</option>
+                <option value="completed">Completada</option>
+              </select>
+            </label>
+            <fieldset class="extras">
+              <legend>Extras</legend>
+              <label><input type="checkbox" name="extras" value="breakfast" /> Desayuno</label>
+              <label><input type="checkbox" name="extras" value="parking" /> Parking</label>
+              <label><input type="checkbox" name="extras" value="spa" /> Spa</label>
+              <label><input type="checkbox" name="extras" value="late_checkout" /> Late checkout</label>
+            </fieldset>
+            <label>Notas<textarea name="notes"></textarea></label>
+            <button type="submit">Guardar reserva</button>
+            <button type="button" id="clearReservation" class="ghost">Limpiar</button>
+          </form>
+          <div id="reservationsTable" class="table"></div>
+        </section>
+
+        <section id="availabilityView" class="view hidden">
+          <form id="availabilityForm" class="panel-form compact">
+            <label>Entrada<input name="checkIn" type="date" required /></label>
+            <label>Salida<input name="checkOut" type="date" required /></label>
+            <label>Personas<input name="guests" type="number" min="1" value="1" required /></label>
+            <button type="submit">Consultar</button>
+          </form>
+          <div id="availabilityResults" class="room-grid"></div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

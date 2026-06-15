@@ -1,0 +1,172 @@
+{
+  "info": {
+    "name": "Reserva Hotel",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "roomId", "value": "1" },
+    { "key": "reservationId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Alumno Hotel\",\"email\":\"alumno@hotel.test\",\"password\":\"Alumno123\"}"
+        }
+      }
+    },
+    {
+      "name": "Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('token', json.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"admin@hotel.test\",\"password\":\"Admin1234\"}"
+        }
+      }
+    },
+    {
+      "name": "Forgot Password",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/forgot-password",
+        "body": { "mode": "raw", "raw": "{\"email\":\"admin@hotel.test\"}" }
+      }
+    },
+    {
+      "name": "List Rooms",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/rooms"
+      }
+    },
+    {
+      "name": "Create Room",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('roomId', json.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/rooms",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"number\":\"301\",\"type\":\"Matrimonial\",\"capacity\":2,\"basePrice\":85000,\"floor\":3,\"status\":\"available\",\"cleaningStatus\":\"clean\"}"
+        }
+      }
+    },
+    {
+      "name": "Availability",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/availability?checkIn=2026-07-01&checkOut=2026-07-04&guests=2"
+      }
+    },
+    {
+      "name": "Create Reservation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('reservationId', json.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/reservations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"roomId\":\"{{roomId}}\",\"guestName\":\"Cliente Demo\",\"guestEmail\":\"cliente@hotel.test\",\"checkIn\":\"2026-07-01\",\"checkOut\":\"2026-07-04\",\"guests\":2,\"extras\":[\"breakfast\",\"parking\"]}"
+        }
+      }
+    },
+    {
+      "name": "Overlap Error 409",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/reservations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"roomId\":\"{{roomId}}\",\"guestName\":\"Solapado\",\"guestEmail\":\"otro@hotel.test\",\"checkIn\":\"2026-07-02\",\"checkOut\":\"2026-07-05\",\"guests\":2}"
+        }
+      }
+    },
+    {
+      "name": "Invalid Date Error 422",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/reservations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"roomId\":\"{{roomId}}\",\"guestName\":\"Fecha Mala\",\"guestEmail\":\"fecha@hotel.test\",\"checkIn\":\"2026-07-05\",\"checkOut\":\"2026-07-05\",\"guests\":1}"
+        }
+      }
+    },
+    {
+      "name": "Dashboard",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/reports/dashboard"
+      }
+    },
+    {
+      "name": "Unauthorized Error 401",
+      "request": { "method": "GET", "url": "{{baseUrl}}/rooms" }
+    }
+  ]
+}
